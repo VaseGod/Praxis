@@ -1,0 +1,16 @@
+name: praxis-agent-gateway
+image: hermes-agent/serverless:latest
+user: hermes
+env:
+  - SERVERLESS_MODE=true
+  - BROKER_URL=redis://redis:6379
+  - MCP_ENDPOINT=http://mcp-server:8080
+tasks:
+  - name: start-agent
+    command: hermes-gateway start --serverless --dynamic-routing
+  - name: scale-up
+    command: hermes-gateway scale --mode burst
+build:
+  steps:
+    - command: pip install -r requirements.txt
+    - command: hermes-gateway init

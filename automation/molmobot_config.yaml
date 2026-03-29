@@ -1,0 +1,43 @@
+name: praxis-molmobot-deployment
+version: 1.0.0
+
+hardware:
+  arm: "franka_emika_panda"
+  mobile_base: "clearpath_ridgeback"
+  cameras:
+    - name: "wrist_cam"
+      type: "realsense_d435i"
+      mode: "RGB_ONLY"
+      resolution: [640, 480]
+      fps: 30
+    - name: "base_cam"
+      type: "realsense_d435i"
+      mode: "RGB_ONLY"
+      resolution: [640, 480]
+      fps: 30
+
+control:
+  frequency_hz: 50
+  action_space:
+    type: "end_effector_pose"
+    dims: 6 # (x, y, z, roll, pitch, yaw)
+  gripper_action: "binary" # open vs close
+
+inference:
+  model_weights: "s3://praxis-models/leworldmodel_latest.pth"
+  precision: "bf16"
+  backend: "tensorrt"
+  vision_encoder_dim: 256
+  # Sim-to-Real explicit mapping flag
+  zero_shot_transfer_mode: true
+
+safety_guardrails:
+  workspace_bounds:
+    x_min: -0.5
+    x_max: 0.5
+    y_min: -0.5
+    y_max: 0.5
+    z_min: 0.0
+    z_max: 0.8
+  collision_avoidance: true
+  max_velocity: 0.2 # m/s
